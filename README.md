@@ -14,13 +14,13 @@ PDFs still present in this site's browser storage are copied to the server the n
 
 ## Publish PDFs on GitHub Pages
 
-Static hosts such as GitHub Pages and VS Code Live Server cannot run the PDF upload API. Add published PDFs to the repository and list them in `pdfs.json`; the module pages open them in the built-in flipbook. Published PDFs are read-only in the site: they have no edit, delete, or download controls. On static hosts, only published PDFs appear; uploaded PDFs require the DataOrbit server. Anyone with site access can still view published documents.
+Static hosts such as GitHub Pages and VS Code Live Server cannot run the PDF upload API. Add published PDFs to the repository and list them in `pdfs.json`; the Data Science unit pages open them in the built-in flipbook. Published PDFs are read-only in the site: they have no edit, delete, or download controls. On static hosts, only published PDFs appear; uploaded PDFs require the DataOrbit server. Anyone with site access can still view published documents.
 
 1. Add the PDF to `pdfs/moduleN/`, replacing `N` with the module number (1–5). Use a simple filename, such as `lecture-notes.pdf`.
 2. Edit the matching module list in `pdfs.json` and add an entry like `{"title":"Lecture notes","path":"pdfs/module1/lecture-notes.pdf"}`.
-3. Commit and push the PDF and catalog changes to GitHub. GitHub Pages will publish them; open the module page, choose **View Module N PDFs**, then **Read in Flipbook**.
+3. Commit and push the PDF and catalog changes to GitHub. GitHub Pages will publish them; open the matching Data Science unit page, choose **View Unit N PDFs**, then **Read in Flipbook**.
 
-Module pages have no PDF upload controls; publish PDFs through the repository catalog. The local API retains its upload endpoints for existing integrations. The optional `render.yaml` deployment needs paid Render resources for persistent storage; no Render deployment is needed for GitHub Pages.
+Data Science unit pages have no PDF upload controls; publish PDFs through the repository catalog. The local API retains its upload endpoints for existing integrations. The optional `render.yaml` deployment needs paid Render resources for persistent storage; no Render deployment is needed for GitHub Pages.
 
 The local PDF API does not include accounts or access control. Do not expose it to a public network without adding authentication and abuse protections.
 

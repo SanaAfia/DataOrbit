@@ -12,6 +12,9 @@ const PDF_MODULE_STORAGE_KEYS = {
 };
 const RESOURCE_STORAGE_KEY = 'dataVerseResources';
 const THEME_STORAGE_KEY = 'dataOrbitTheme';
+const LEARNING_TRACK_STORAGE_KEY = 'dataOrbitLearningTrack';
+const UNIT_PROGRESS_STORAGE_KEY = 'dataOrbitUnitProgress';
+const UNIT_NOTES_STORAGE_KEY = 'dataOrbitUnitNotes';
 const PROJECT_STORAGE_KEY = 'savedProjects';
 const FOLDER_STORAGE_KEY = 'projectFolders';
 const EDITOR_STORAGE_KEY = 'dataOrbitLabDraft';
@@ -90,6 +93,8 @@ let pdfZoom = 1;
 let pdfBookDimensions;
 let pdfResizeTimer;
 const modalTriggers = new Map();
+let selectedLearningTrack = 'data-science';
+let selectedToolCategory = 'All';
 
 const resources = [
   { title: 'Python Official Documentation', topic: 'Python', type: 'Documentation', url: 'https://docs.python.org/3/' },
@@ -122,8 +127,117 @@ const tools = [
   { name: 'Power BI', category: 'Productivity', purpose: 'Business intelligence dashboards', useCase: 'Creating executive reporting dashboards', icon: 'fa-solid fa-chart-column', url: 'https://powerbi.microsoft.com/' },
   { name: 'Tableau', category: 'Visualization', purpose: 'Data visualization dashboards', useCase: 'Interactive business analytics', icon: 'fa-solid fa-chart-simple', url: 'https://www.tableau.com/' },
   { name: 'Git & GitHub', category: 'Productivity', purpose: 'Version control and project sharing', useCase: 'Collaboration and code management', icon: 'fa-brands fa-github', url: 'https://github.com/' },
-  { name: 'VS Code', category: 'Productivity', purpose: 'Code editing and development', useCase: 'Writing and debugging scripts efficiently', icon: 'fa-solid fa-code', url: 'https://code.visualstudio.com/' }
+  { name: 'VS Code', category: 'Productivity', purpose: 'Code editing and development', useCase: 'Writing and debugging scripts efficiently', icon: 'fa-solid fa-code', url: 'https://code.visualstudio.com/' },
+  { name: 'SciPy', category: 'Statistics', purpose: 'Scientific and statistical computing', useCase: 'Statistical tests, optimization, and scientific workflows', icon: 'fa-solid fa-calculator', url: 'https://docs.scipy.org/doc/scipy/' },
+  { name: 'Statsmodels', category: 'Statistics', purpose: 'Statistical modeling and inference', useCase: 'Regression, hypothesis tests, and statistical summaries', icon: 'fa-solid fa-chart-line', url: 'https://www.statsmodels.org/stable/index.html' },
+  { name: 'ydata-profiling', category: 'Exploratory Data Analysis', purpose: 'Generate exploratory data analysis reports', useCase: 'Quickly inspecting dataset quality and patterns', icon: 'fa-solid fa-magnifying-glass-chart', url: 'https://docs.profiling.ydata.ai/latest/' },
+  { name: 'JupyterLab', category: 'Notebooks', purpose: 'Work with notebooks, code, and data in one environment', useCase: 'Interactive data exploration and reproducible analysis', icon: 'fa-solid fa-book-open', url: 'https://jupyter.org/' }
 ];
+
+const cloudTools = [
+  { name: 'AWS Management Console', category: 'Cloud Platforms', purpose: 'Manage AWS cloud services through a web console', useCase: 'Learning cloud services and managing resources', icon: 'fa-brands fa-aws', url: 'https://aws.amazon.com/console/' },
+  { name: 'Microsoft Azure', category: 'Cloud Platforms', purpose: 'Build and manage cloud applications and infrastructure', useCase: 'Exploring Azure services and architecture', icon: 'fa-brands fa-microsoft', url: 'https://azure.microsoft.com/' },
+  { name: 'Google Cloud', category: 'Cloud Platforms', purpose: 'Access Google Cloud infrastructure and managed services', useCase: 'Learning cloud-native and data platform services', icon: 'fa-brands fa-google', url: 'https://cloud.google.com/' },
+  { name: 'AWS Architecture Center', category: 'Cloud Architecture', purpose: 'Explore reference architectures and cloud design guidance', useCase: 'Designing secure, resilient cloud workloads', icon: 'fa-solid fa-diagram-project', url: 'https://aws.amazon.com/architecture/' },
+  { name: 'VirtualBox', category: 'Virtualization', purpose: 'Create and run virtual machines locally', useCase: 'Practicing operating systems and virtualization', icon: 'fa-solid fa-computer', url: 'https://www.virtualbox.org/' },
+  { name: 'Docker', category: 'Containers', purpose: 'Build, ship, and run applications in containers', useCase: 'Packaging applications and their dependencies', icon: 'fa-brands fa-docker', url: 'https://docs.docker.com/' },
+  { name: 'Kubernetes', category: 'Containers', purpose: 'Orchestrate and scale containerized applications', useCase: 'Managing container deployments and services', icon: 'fa-solid fa-cubes', url: 'https://kubernetes.io/docs/home/' },
+  { name: 'AWS IAM', category: 'Identity & Security', purpose: 'Manage users, roles, permissions, and policies', useCase: 'Applying least-privilege access controls', icon: 'fa-solid fa-user-shield', url: 'https://docs.aws.amazon.com/iam/' },
+  { name: 'AWS Lambda', category: 'Serverless', purpose: 'Run event-driven code without managing servers', useCase: 'Building serverless functions and event workflows', icon: 'fa-solid fa-bolt', url: 'https://docs.aws.amazon.com/lambda/' },
+  { name: 'AWS CLI', category: 'CLI & Infrastructure as Code', purpose: 'Manage AWS resources from scripts and terminals', useCase: 'Automating repeatable cloud operations', icon: 'fa-solid fa-terminal', url: 'https://docs.aws.amazon.com/cli/' },
+  { name: 'Terraform', category: 'CLI & Infrastructure as Code', purpose: 'Provision infrastructure using declarative configuration', useCase: 'Versioning and reproducing cloud environments', icon: 'fa-solid fa-code-branch', url: 'https://developer.hashicorp.com/terraform/docs' },
+  { name: 'Prometheus', category: 'Monitoring & Operations', purpose: 'Collect and query metrics from applications and infrastructure', useCase: 'Monitoring cloud workloads and service health', icon: 'fa-solid fa-chart-line', url: 'https://prometheus.io/docs/' }
+];
+
+const subjectTracks = {
+  'cloud-computing': {
+    name: 'Cloud Computing',
+    description: 'Learn cloud foundations, architecture, infrastructure, and operations through five practical units.',
+    units: [
+      {
+        id: 'cloud-unit-1',
+        title: 'Cloud Foundations and Service Models',
+        description: 'Understand the core concepts, service models, and deployment choices behind cloud computing.',
+        topics: ['Cloud concepts', 'IaaS / PaaS / SaaS', 'Public / private / hybrid', 'Regions and availability zones'],
+        syllabus: ['Cloud characteristics and shared responsibility', 'Service and deployment models', 'Regions, availability zones, and edge locations', 'Choosing a cloud provider and service']
+      },
+      {
+        id: 'cloud-unit-2',
+        title: 'Cloud Architecture and Networking',
+        description: 'Design connected, resilient cloud workloads using networks and architecture principles.',
+        topics: ['VPC / VNet', 'Subnets and routing', 'DNS and load balancing', 'High availability'],
+        syllabus: ['Well-architected design principles', 'Virtual networks, subnets, and route tables', 'Gateways, DNS, and load balancers', 'Fault tolerance and high availability']
+      },
+      {
+        id: 'cloud-unit-3',
+        title: 'Virtualization, Containers, and Kubernetes',
+        description: 'Compare virtual machines and containers, then learn the basics of container orchestration.',
+        topics: ['Hypervisors and VMs', 'Docker images and containers', 'Kubernetes', 'Deployments and services'],
+        syllabus: ['Virtual machine concepts and lifecycle', 'Container images, registries, and Docker workflows', 'Kubernetes pods, deployments, and services', 'When to choose VMs, containers, or managed orchestration']
+      },
+      {
+        id: 'cloud-unit-4',
+        title: 'Storage, IAM, and Serverless',
+        description: 'Select cloud storage, apply identity controls, and build event-driven serverless workloads.',
+        topics: ['Object / block / file storage', 'IAM and RBAC', 'Least privilege', 'Functions and events'],
+        syllabus: ['Cloud object, block, and file storage', 'Identity, roles, policies, and least privilege', 'Serverless functions and event triggers', 'Managed databases, queues, and messaging']
+      },
+      {
+        id: 'cloud-unit-5',
+        title: 'CLI, Infrastructure as Code, and Operations',
+        description: 'Automate provisioning and operations with command-line tools, IaC, monitoring, and cost controls.',
+        topics: ['Cloud CLI', 'Terraform and IaC', 'CI/CD', 'Monitoring and cost management'],
+        syllabus: ['Cloud command-line interfaces and scripting', 'Infrastructure as Code with Terraform', 'Deployment pipelines and configuration management', 'Logging, monitoring, security, reliability, and cost optimization']
+      }
+    ]
+  },
+  'data-science': {
+    name: 'Data Science',
+    description: 'Explore your existing Data Science units, notes, PDFs, and learning progress.',
+    units: [
+      {
+        id: 'data-unit-1',
+        title: 'Data Science Skills, Tools and Data Analysis',
+        description: 'Inspect, clean, summarize, and communicate insights from real-world data.',
+        topics: ['Data cleaning', 'Exploratory analysis', 'Python analysis', 'Communicating insights'],
+        syllabus: ['Data science workflow and data types', 'Python and core data science tools', 'Data cleaning and preparation', 'Summary statistics, exploration, and communicating findings'],
+        href: 'module1.html'
+      },
+      {
+        id: 'data-unit-2',
+        title: 'Data Extraction and Interpretation',
+        description: 'Interpret patterns and communicate useful, evidence-based findings.',
+        topics: ['Data extraction', 'Data interpretation', 'Exploratory analysis', 'Data storytelling'],
+        syllabus: ['Data sources and extraction methods', 'Exploratory analysis and identifying patterns', 'Interpreting results with evidence', 'Data storytelling and clear conclusions'],
+        href: 'module2.html'
+      },
+      {
+        id: 'data-unit-3',
+        title: 'Data Visualization and Modeling',
+        description: 'Select informative features and build interpretable decision tree models.',
+        topics: ['Data visualization', 'Feature selection', 'Decision trees', 'Model evaluation'],
+        syllabus: ['Choosing charts for data and audience', 'Feature selection and model focus', 'Decision tree structure and splitting', 'Model evaluation and interpretation'],
+        href: 'module3.html'
+      },
+      {
+        id: 'data-unit-4',
+        title: 'Statistical Thinking and Machine Learning',
+        description: 'Reason about data and compare models for reliable predictions.',
+        topics: ['Descriptive statistics', 'Statistical inference', 'Ensemble methods', 'Random forests'],
+        syllabus: ['Descriptive statistics and distributions', 'Sampling, uncertainty, and inference', 'Ensemble methods: bagging and boosting', 'Random forests and model evaluation'],
+        href: 'module4.html'
+      },
+      {
+        id: 'data-unit-5',
+        title: 'Advanced Data Science and Dimensionality Reduction',
+        description: 'Apply advanced methods and simplify high-dimensional data while preserving useful patterns.',
+        topics: ['Advanced applications', 'Feature reduction', 'PCA and LDA', 'Data interpretation'],
+        syllabus: ['Advanced data science applications', 'Dimensionality reduction concepts', 'Principal component and linear discriminant analysis', 'Interpreting and communicating reduced representations'],
+        href: 'module5.html'
+      }
+    ]
+  }
+};
 
 const sampleCode = {
   Python: 'print("Hello, Data Science!")',
@@ -159,6 +273,41 @@ function writeStorage(key, value) {
     return true;
   } catch (error) {
     return false;
+  }
+}
+
+function readLearningRecord(key, label) {
+  try {
+    const stored = localStorage.getItem(key);
+    if (!stored) return {};
+    const parsed = JSON.parse(stored);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Saved data has an invalid format.');
+    }
+    return parsed;
+  } catch (error) {
+    showToast(`Could not read saved ${label}: ${error.message}`, 'error');
+    return {};
+  }
+}
+
+function writeLearningRecord(key, value, label) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    showToast(`Could not save ${label}: ${error.message}`, 'error');
+    return false;
+  }
+}
+
+function loadLearningTrack() {
+  try {
+    const savedTrack = localStorage.getItem(LEARNING_TRACK_STORAGE_KEY);
+    return Object.prototype.hasOwnProperty.call(subjectTracks, savedTrack) ? savedTrack : 'data-science';
+  } catch (error) {
+    showToast(`Could not read your selected subject: ${error.message}`, 'error');
+    return 'data-science';
   }
 }
 
@@ -216,7 +365,7 @@ function ensureModulePdfLayout() {
   viewer.hidden = true;
   viewer.innerHTML = `
     <div class="pdf-viewer-header">
-      <div><span class="eyebrow">Module ${escapeHTML(moduleNumber)} Reading</span><h2 id="pdfViewerTitle">PDF Flipbook</h2></div>
+      <div><span class="eyebrow">Unit ${escapeHTML(moduleNumber)} Reading</span><h2 id="pdfViewerTitle">PDF Flipbook</h2></div>
       <button class="viewer-icon-btn" id="closePdfViewerBtn" aria-label="Close flipbook"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="pdf-viewer-toolbar">
@@ -253,11 +402,11 @@ function ensureModulePdfLayout() {
   const moduleName = MODULE_NAMES[moduleNumber];
   if (moduleName) {
     document.body.dataset.moduleTitle = moduleName;
-    document.title = `Module ${moduleNumber}: ${moduleName} | DataOrbit`;
+    document.title = `Unit ${moduleNumber}: ${moduleName} | DataOrbit`;
     const heading = document.querySelector('.page-heading h1');
     if (heading) heading.textContent = moduleName;
     const eyebrow = document.querySelector('.page-heading .eyebrow');
-    if (eyebrow) eyebrow.textContent = `Module ${moduleNumber}`;
+    if (eyebrow) eyebrow.textContent = `Unit ${moduleNumber}`;
   }
 }
 
@@ -316,7 +465,7 @@ async function migrateLegacyPDFs(database) {
       if (!response.ok) throw new Error('A previously saved PDF could not be converted.');
       return {
         id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        title: item.title || 'Saved Module 1 PDF',
+        title: item.title || 'Saved Unit 1 PDF',
         moduleNumber: '1',
         moduleName: 'Module 1: Introduction to Data Science',
         fileName: item.fileName || `${item.title || 'module-1'}.pdf`,
@@ -411,7 +560,7 @@ async function migrateBrowserStoredPDFs(moduleNumber, serverPdfs) {
     if (serverIds.has(pdf.id)) continue;
     try {
       const saved = await uploadPdfToServer({
-        title: pdf.title || pdf.fileName || `Module ${moduleNumber} PDF`,
+        title: pdf.title || pdf.fileName || `Unit ${moduleNumber} PDF`,
         moduleNumber,
         fileName: pdf.fileName || 'saved.pdf',
         file: pdf.file
@@ -461,7 +610,7 @@ async function getApiErrorMessage(response, fallback) {
 
 function pdfIdsStorageKey(moduleNumber) {
   const key = PDF_MODULE_STORAGE_KEYS[moduleNumber];
-  if (!key) throw new Error(`No PDF storage key is configured for Module ${moduleNumber}.`);
+  if (!key) throw new Error(`No PDF storage key is configured for Unit ${moduleNumber}.`);
   return key;
 }
 
@@ -472,10 +621,10 @@ function readStoredPdfIds(moduleNumber) {
     const stored = localStorage.getItem(key);
     parsed = stored ? JSON.parse(stored) : [];
   } catch (error) {
-    throw new Error(`The saved PDF list for Module ${moduleNumber} could not be read.`);
+    throw new Error(`The saved PDF list for Unit ${moduleNumber} could not be read.`);
   }
   if (!Array.isArray(parsed) || parsed.some((id) => typeof id !== 'string')) {
-    throw new Error(`The saved PDF list for Module ${moduleNumber} is invalid.`);
+    throw new Error(`The saved PDF list for Unit ${moduleNumber} is invalid.`);
   }
   return parsed;
 }
@@ -485,7 +634,7 @@ function writeStoredPdfIds(moduleNumber, ids) {
   try {
     localStorage.setItem(key, JSON.stringify([...new Set(ids)]));
   } catch (error) {
-    throw new Error(`The saved PDF list for Module ${moduleNumber} could not be updated. Free browser storage and try again.`);
+    throw new Error(`The saved PDF list for Unit ${moduleNumber} could not be updated. Free browser storage and try again.`);
   }
 }
 
@@ -548,7 +697,7 @@ async function getPublishedModulePDFs(moduleNumber) {
     if (!pdf || typeof pdf.title !== 'string' || !pdf.title.trim()
       || typeof pdf.path !== 'string'
       || !new RegExp(`^pdfs/module${moduleNumber}/[A-Za-z0-9][A-Za-z0-9._-]*\\.pdf$`, 'i').test(pdf.path)) {
-      throw new Error(`The published PDF list for Module ${moduleNumber} contains an invalid entry.`);
+      throw new Error(`The published PDF list for Unit ${moduleNumber} contains an invalid entry.`);
     }
     const fileName = pdf.path.split('/').pop();
     return {
@@ -871,15 +1020,108 @@ function deleteResource(id) {
   showToast('Resource deleted.');
 }
 
-function filterTools(category = 'All') {
+function updateTrackSelectorState() {
+  document.querySelectorAll('[data-track-select]').forEach((button) => {
+    const active = button.dataset.trackSelect === selectedLearningTrack;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function renderSubjects() {
+  const grid = document.getElementById('subjectUnits');
+  const overview = document.getElementById('subjectOverview');
+  if (!grid || !overview) return;
+
+  const track = subjectTracks[selectedLearningTrack];
+  const progressRecords = readLearningRecord(UNIT_PROGRESS_STORAGE_KEY, 'unit progress');
+  const notesRecords = readLearningRecord(UNIT_NOTES_STORAGE_KEY, 'unit notes');
+  const trackProgress = getTrackLearningRecord(progressRecords, selectedLearningTrack, 'unit progress');
+  const trackNotes = getTrackLearningRecord(notesRecords, selectedLearningTrack, 'unit notes');
+  const completedCount = track.units.filter((unit) => trackProgress[unit.id] === true).length;
+  const progressPercent = Math.round((completedCount / track.units.length) * 100);
+
+  updateTrackSelectorState();
+  overview.innerHTML = `
+    <div><span class="eyebrow">${escapeHTML(track.name)} pathway</span><h2>${escapeHTML(track.name)} units</h2><p>${escapeHTML(track.description)}</p></div>
+    <div class="subject-progress-summary"><div><span>Progress</span><strong>${completedCount} / ${track.units.length} complete</strong></div><div class="subject-progress-track" role="progressbar" aria-label="${escapeHTML(track.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPercent}"><span style="width: ${progressPercent}%"></span></div></div>`;
+
+  grid.innerHTML = track.units.map((unit, index) => {
+    const isComplete = trackProgress[unit.id] === true;
+    const notes = typeof trackNotes[unit.id] === 'string' ? trackNotes[unit.id] : '';
+    return `
+      <article class="module-card subject-unit-card">
+        <div class="subject-unit-header"><span class="module-number">Unit ${String(index + 1).padStart(2, '0')}</span><label class="unit-completion"><input type="checkbox" aria-label="${isComplete ? 'Mark unit incomplete' : 'Mark unit complete'}" data-unit-complete="${escapeHTML(unit.id)}" ${isComplete ? 'checked' : ''}><span>${isComplete ? 'Completed' : 'Not started'}</span></label></div>
+        <div><h2>${escapeHTML(unit.title)}</h2><p>${escapeHTML(unit.description)}</p></div>
+        <ul class="topic-list">${unit.topics.map((topic) => `<li>${escapeHTML(topic)}</li>`).join('')}</ul>
+        <details class="unit-syllabus"><summary>View syllabus</summary><ul>${unit.syllabus.map((topic) => `<li>${escapeHTML(topic)}</li>`).join('')}</ul></details>
+        <label class="unit-notes-label" for="notes-${escapeHTML(unit.id)}">Personal notes<textarea id="notes-${escapeHTML(unit.id)}" data-unit-notes="${escapeHTML(unit.id)}" rows="3" placeholder="Add notes for this unit...">${escapeHTML(notes)}</textarea></label>
+        ${unit.href ? `<a class="primary-btn subject-unit-link" href="${escapeHTML(unit.href)}">Open unit notes and PDFs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>` : ''}
+      </article>`;
+  }).join('');
+}
+
+function getTrackLearningRecord(records, trackId, label) {
+  const record = records[trackId];
+  if (record === undefined) return {};
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    showToast(`Saved ${label} for this subject has an invalid format.`, 'error');
+    return {};
+  }
+  return record;
+}
+
+function updateSubjectProgress(trackProgress) {
+  const track = subjectTracks[selectedLearningTrack];
+  const completedCount = track.units.filter((unit) => trackProgress[unit.id] === true).length;
+  const progressPercent = Math.round((completedCount / track.units.length) * 100);
+  const summary = document.querySelector('.subject-progress-summary');
+  if (!summary) return;
+  summary.querySelector('strong').textContent = `${completedCount} / ${track.units.length} complete`;
+  const progressBar = summary.querySelector('[role="progressbar"]');
+  progressBar.setAttribute('aria-valuenow', String(progressPercent));
+  progressBar.firstElementChild.style.width = `${progressPercent}%`;
+}
+
+function selectLearningTrack(trackId) {
+  if (!Object.prototype.hasOwnProperty.call(subjectTracks, trackId)) {
+    showToast('Choose a valid subject track.', 'error');
+    return;
+  }
+  selectedLearningTrack = trackId;
+  try {
+    localStorage.setItem(LEARNING_TRACK_STORAGE_KEY, trackId);
+  } catch (error) {
+    showToast(`Could not save your selected subject: ${error.message}`, 'error');
+  }
+  selectedToolCategory = 'All';
+  updateTrackSelectorState();
+  renderSubjects();
+  renderToolCategories();
+  filterTools();
+}
+
+function renderToolCategories() {
+  const filters = document.getElementById('toolFilters');
+  if (!filters) return;
+  const trackTools = selectedLearningTrack === 'cloud-computing' ? cloudTools : tools;
+  const categories = ['All', ...new Set(trackTools.map((tool) => tool.category))];
+  filters.innerHTML = categories.map((category) => `
+    <button class="filter-btn${category === selectedToolCategory ? ' active' : ''}" type="button" data-filter="${escapeHTML(category)}">${escapeHTML(category)}</button>`).join('');
+}
+
+function filterTools(category = selectedToolCategory) {
   const grid = document.getElementById('toolsGrid');
   if (!grid) return;
-  const matches = category === 'All' ? tools : tools.filter((tool) => tool.category === category);
+  const trackTools = selectedLearningTrack === 'cloud-computing' ? cloudTools : tools;
+  const selectedCategory = category === 'All' || trackTools.some((tool) => tool.category === category) ? category : 'All';
+  selectedToolCategory = selectedCategory;
+  const matches = selectedCategory === 'All' ? trackTools : trackTools.filter((tool) => tool.category === selectedCategory);
   grid.innerHTML = matches.map((tool) => `
     <article class="tool-card"><div class="tool-top"><div class="tool-icon"><i class="${tool.icon}"></i></div><h2>${escapeHTML(tool.name)}</h2></div>
       <p>${escapeHTML(tool.purpose)}</p><div class="tool-meta">Best use case: ${escapeHTML(tool.useCase)}</div>
       <a class="learn-link" href="${escapeHTML(tool.url)}" target="_blank" rel="noopener noreferrer">Learn More</a></article>`).join('');
-  document.querySelectorAll('.filter-btn').forEach((button) => button.classList.toggle('active', button.dataset.filter === category));
+  document.querySelectorAll('.filter-btn').forEach((button) => button.classList.toggle('active', button.dataset.filter === selectedCategory));
 }
 
 function selectLanguage() {
@@ -1279,6 +1521,53 @@ function setupPageEvents() {
   document.querySelectorAll('.modal').forEach((modal) => modal.addEventListener('click', (event) => {
     if (event.target === modal) closeModal(modal.id);
   }));
+  document.querySelectorAll('[data-track-selector]').forEach((selector) => selector.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const trackButton = target?.closest('[data-track-select]');
+    if (trackButton && selector.contains(trackButton)) selectLearningTrack(trackButton.dataset.trackSelect);
+  }));
+  const subjectUnits = document.getElementById('subjectUnits');
+  if (subjectUnits) {
+    subjectUnits.addEventListener('change', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const completionInput = target?.closest('[data-unit-complete]');
+      if (completionInput) {
+        const progressRecords = readLearningRecord(UNIT_PROGRESS_STORAGE_KEY, 'unit progress');
+        const trackProgress = getTrackLearningRecord(progressRecords, selectedLearningTrack, 'unit progress');
+        const unitId = completionInput.dataset.unitComplete;
+        const wasComplete = trackProgress[unitId] === true;
+        const nextProgress = { ...trackProgress, [unitId]: completionInput.checked };
+        const nextRecords = { ...progressRecords, [selectedLearningTrack]: nextProgress };
+        if (!writeLearningRecord(UNIT_PROGRESS_STORAGE_KEY, nextRecords, 'unit progress')) {
+          completionInput.checked = wasComplete;
+          return;
+        }
+        completionInput.nextElementSibling.textContent = completionInput.checked ? 'Completed' : 'Not started';
+        updateSubjectProgress(nextProgress);
+        return;
+      }
+
+      const notesInput = target?.closest('[data-unit-notes]');
+      if (!notesInput) return;
+      const notesRecords = readLearningRecord(UNIT_NOTES_STORAGE_KEY, 'unit notes');
+      const trackNotes = getTrackLearningRecord(notesRecords, selectedLearningTrack, 'unit notes');
+      const nextRecords = {
+        ...notesRecords,
+        [selectedLearningTrack]: { ...trackNotes, [notesInput.dataset.unitNotes]: notesInput.value }
+      };
+      if (writeLearningRecord(UNIT_NOTES_STORAGE_KEY, nextRecords, 'unit notes')) {
+        showToast('Unit notes saved.');
+      }
+    });
+  }
+  const toolFilters = document.getElementById('toolFilters');
+  if (toolFilters) {
+    toolFilters.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const filterButton = target?.closest('[data-filter]');
+      if (filterButton && toolFilters.contains(filterButton)) filterTools(filterButton.dataset.filter);
+    });
+  }
   document.addEventListener('keydown', (event) => {
     const viewer = document.getElementById('pdfBookViewer');
     const themePicker = document.getElementById('themePicker');
@@ -1370,7 +1659,6 @@ function setupPageEvents() {
     if (actionButton.dataset.action === 'open-github') openGitHubRepo(actionButton.dataset.url);
   });
 
-  document.querySelectorAll('.filter-btn').forEach((button) => button.addEventListener('click', () => filterTools(button.dataset.filter)));
   const languageSelector = document.getElementById('languageSelect');
   if (languageSelector) languageSelector.addEventListener('change', () => {
     selectLanguage();
@@ -1450,12 +1738,16 @@ function init() {
     showToast(`Could not read saved theme: ${error.message}`, 'error');
   }
   applyTheme(savedTheme);
+  if (document.querySelector('[data-track-selector]')) selectedLearningTrack = loadLearningTrack();
   ensureModulePdfLayout();
   showPdfServerNotice();
   setupPublishedPdfCatalog();
   setupNavigation();
   setupPageEvents();
   renderResources();
+  updateTrackSelectorState();
+  renderSubjects();
+  renderToolCategories();
   filterTools();
   const codeEditor = document.getElementById('codeEditor');
   if (codeEditor && !codeEditor.value && codeEditor.dataset.restoredDraft !== 'true') selectLanguage();
