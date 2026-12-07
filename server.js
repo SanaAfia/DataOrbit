@@ -284,7 +284,7 @@ app.use((request, _response, next) => {
   }
   const fileName = path.basename(requestedPath);
   const isHomePage = requestedPath === '/';
-  const isPage = /^(index|lab|module[1-5]|modules|profile|projects|resources|tools)\.html$/.test(fileName);
+  const isPage = /^(index|lab|module[1-5]|modules|profile|projects|resources|tools|hackathons)\.html$/.test(fileName);
   const isSharedAsset = fileName === 'script.js' || fileName === 'style.css';
   const isImageAsset = /^\/assets\/[A-Za-z0-9._-]+\.(png|jpe?g|webp|svg|ico)$/i.test(requestedPath);
   const isPublishedPdfCatalog = requestedPath === '/pdfs.json';

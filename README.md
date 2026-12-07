@@ -6,7 +6,7 @@ On Windows, double-click `Start DataOrbit.bat` to start the local server and ope
 
 Open the served URL rather than double-clicking `index.html`: PDF uploads and code execution require the local server, and browser storage is separate between `file://` and `http://127.0.0.1:3000`.
 
-The Express server serves the existing static pages and provides the PDF API. Uploaded PDFs and their metadata are stored in the ignored `.data` directory, so they remain on the server across restarts and are not committed to source control. The default server binds to this computer only (`127.0.0.1`); other devices cannot access it unless you deliberately configure a reachable host.
+The Express server serves the existing static pages, including the Hackathons page, and provides the PDF API. Uploaded PDFs and their metadata are stored in the ignored `.data` directory, so they remain on the server across restarts and are not committed to source control. The default server binds to this computer only (`127.0.0.1`); other devices cannot access it unless you deliberately configure a reachable host.
 
 PDF uploads are limited to 100 MB. The local API does not include accounts or access control; add authentication and authorization before exposing it to a public network.
 
