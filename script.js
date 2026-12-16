@@ -133,11 +133,11 @@ const subjectAssignments = {
     { title: 'Create a Cloud Operations Runbook', description: 'Write a concise monitoring, backup, incident, and cost-review checklist for a service.', problemStatement: 'Prepare an operations runbook for a small cloud-hosted service. Define health signals, backup checks, first incident-response steps, escalation information, and a regular cost review.', skills: ['Observability', 'Operations', 'Cost awareness'] }
   ],
   'data-science': [
-    { title: 'Explore and Clean a Dataset', description: 'Choose a public dataset, document quality issues, and create a reproducible cleaning workflow.', problemStatement: 'Select a public dataset and inspect its shape, field types, missing values, and duplicates. Create a repeatable cleaning workflow, explain each decision, and save a clean output with a short data dictionary.', skills: ['Python', 'Pandas', 'Data quality'] },
-    { title: 'Tell a Story with Data', description: 'Build a focused visualization and communicate the evidence and limitations behind one insight.', problemStatement: 'Use a dataset to answer one specific question. Select an appropriate chart, add clear labels, and write a short explanation of the evidence, audience, and limitations behind your conclusion.', skills: ['Visualization', 'Analysis', 'Communication'] },
-    { title: 'Compare Classification Models', description: 'Train a baseline and a decision-tree model, then evaluate them using appropriate metrics.', problemStatement: 'Choose a classification dataset, split it appropriately, and compare a simple baseline with a decision-tree model. Report suitable metrics, discuss class balance, and identify at least one limitation of the result.', skills: ['Scikit-learn', 'Evaluation', 'Modeling'] },
-    { title: 'Investigate a Statistical Question', description: 'Frame a testable question, summarize the data, and explain uncertainty without overstating results.', problemStatement: 'Formulate a testable question from a public dataset. Summarize the relevant variables, select a suitable statistical approach, and explain the uncertainty and assumptions in plain language.', skills: ['Statistics', 'Inference', 'Critical thinking'] },
-    { title: 'Build a Small End-to-End Portfolio Project', description: 'Combine data preparation, analysis, a clear result, and a README that lets another person reproduce it.', problemStatement: 'Create a compact project from raw data to a clear finding. Include reproducible preparation and analysis, one meaningful result, a project README, and an honest note about limitations or next steps.', skills: ['Python', 'GitHub', 'Storytelling'] }
+    { title: 'Explore and Clean a Dataset', description: 'Choose a public dataset, document quality issues, and create a reproducible cleaning workflow.', problemStatement: 'Select a public dataset and inspect its shape, field types, missing values, and duplicates. Create a repeatable cleaning workflow, explain each decision, and save a clean output with a short data dictionary.', skills: ['Python', 'Pandas', 'Data quality'], pdf: 'pdfs/assignments/data-science/ds-assignment-1.pdf' },
+    { title: 'Tell a Story with Data', description: 'Build a focused visualization and communicate the evidence and limitations behind one insight.', problemStatement: 'Use a dataset to answer one specific question. Select an appropriate chart, add clear labels, and write a short explanation of the evidence, audience, and limitations behind your conclusion.', skills: ['Visualization', 'Analysis', 'Communication'], pdf: 'pdfs/assignments/data-science/ds-assignment-2.pdf' },
+    { title: 'Compare Classification Models', description: 'Train a baseline and a decision-tree model, then evaluate them using appropriate metrics.', problemStatement: 'Choose a classification dataset, split it appropriately, and compare a simple baseline with a decision-tree model. Report suitable metrics, discuss class balance, and identify at least one limitation of the result.', skills: ['Scikit-learn', 'Evaluation', 'Modeling'], pdf: 'pdfs/assignments/data-science/ds-assignment-3.pdf' },
+    { title: 'Investigate a Statistical Question', description: 'Frame a testable question, summarize the data, and explain uncertainty without overstating results.', problemStatement: 'Formulate a testable question from a public dataset. Summarize the relevant variables, select a suitable statistical approach, and explain the uncertainty and assumptions in plain language.', skills: ['Statistics', 'Inference', 'Critical thinking'], pdf: 'pdfs/assignments/data-science/ds-assignment-4.pdf' },
+    { title: 'Build a Small End-to-End Portfolio Project', description: 'Combine data preparation, analysis, a clear result, and a README that lets another person reproduce it.', problemStatement: 'Create a compact project from raw data to a clear finding. Include reproducible preparation and analysis, one meaningful result, a project README, and an honest note about limitations or next steps.', skills: ['Python', 'GitHub', 'Storytelling'], pdf: 'pdfs/assignments/data-science/ds-assignment-5.pdf' }
   ]
 };
 
@@ -149,7 +149,9 @@ const certificationDomains = [
       { title: 'AWS Certified Cloud Practitioner', organization: 'Amazon Web Services', difficulty: 'Beginner', skills: ['Cloud fundamentals', 'AWS services', 'Security and billing'], url: 'https://aws.amazon.com/certification/certified-cloud-practitioner/' },
       { title: 'AWS Certified Solutions Architect – Associate', organization: 'Amazon Web Services', difficulty: 'Intermediate', skills: ['Architecture', 'Resilience', 'Security'], url: 'https://aws.amazon.com/certification/certified-solutions-architect-associate/' },
       { title: 'Associate Cloud Engineer', organization: 'Google Cloud', difficulty: 'Intermediate', skills: ['Cloud setup', 'Operations', 'Deployment'], url: 'https://cloud.google.com/learn/certification/cloud-engineer' },
-      { title: 'Azure Fundamentals (AZ-900)', organization: 'Microsoft', difficulty: 'Beginner', skills: ['Azure services', 'Cloud concepts', 'Governance'], url: 'https://learn.microsoft.com/credentials/certifications/azure-fundamentals/' }
+      { title: 'Azure Fundamentals (AZ-900)', organization: 'Microsoft', difficulty: 'Beginner', skills: ['Azure services', 'Cloud concepts', 'Governance'], url: 'https://learn.microsoft.com/credentials/certifications/azure-fundamentals/' },
+      { title: 'Comprehensive DevOps and CI/CD Tools Mastery: From Git to Kubernetes', organization: 'Certificate of completion', difficulty: 'Completed', skills: ['Git', 'CI/CD', 'Docker', 'Kubernetes'], url: 'assets/certificates/devops-ci-cd-tools-mastery.pdf', earned: true },
+      { title: 'AWS Student Community Day', organization: 'Amazon Web Services', difficulty: 'Participation', skills: ['AWS community', 'Cloud learning'], url: 'assets/certificates/aws-student-community-day.pdf', earned: true }
     ]
   },
   {
@@ -157,7 +159,9 @@ const certificationDomains = [
     icon: 'fa-solid fa-chart-line',
     certifications: [
       { title: 'IBM Data Science Professional Certificate', organization: 'IBM', difficulty: 'Beginner', skills: ['Python', 'SQL', 'Data visualization'], url: 'https://www.coursera.org/professional-certificates/ibm-data-science' },
-      { title: 'Professional Data Engineer', organization: 'Google Cloud', difficulty: 'Advanced', skills: ['Data pipelines', 'Analytics', 'Machine learning systems'], url: 'https://cloud.google.com/learn/certification/data-engineer' }
+      { title: 'Professional Data Engineer', organization: 'Google Cloud', difficulty: 'Advanced', skills: ['Data pipelines', 'Analytics', 'Machine learning systems'], url: 'https://cloud.google.com/learn/certification/data-engineer' },
+      { title: 'IBM Datathon 2026 Campus Ambassador', organization: 'IBM', difficulty: 'Recognition', skills: ['Data science community', 'Datathon outreach'], url: 'assets/certificates/ibm-datathon-2026-campus-ambassador.pdf', earned: true },
+      { title: 'Modelling Minds 2.0', organization: 'Modelling Minds', difficulty: 'Participation', skills: ['Modelling', 'Analytical thinking'], url: 'assets/certificates/modelling-minds-2-certificate.pdf', earned: true }
     ]
   },
   {
@@ -165,7 +169,9 @@ const certificationDomains = [
     icon: 'fa-solid fa-wand-magic-sparkles',
     certifications: [
       { title: 'Generative AI Leader', organization: 'Google Cloud', difficulty: 'Beginner', skills: ['Generative AI concepts', 'Use cases', 'Responsible AI'], url: 'https://cloud.google.com/learn/certification/generative-ai-leader' },
-      { title: 'IBM Generative AI Engineering Professional Certificate', organization: 'IBM', difficulty: 'Intermediate', skills: ['Foundation models', 'Prompting', 'AI application development'], url: 'https://www.coursera.org/professional-certificates/ibm-generative-ai-engineering' }
+      { title: 'IBM Generative AI Engineering Professional Certificate', organization: 'IBM', difficulty: 'Intermediate', skills: ['Foundation models', 'Prompting', 'AI application development'], url: 'https://www.coursera.org/professional-certificates/ibm-generative-ai-engineering' },
+      { title: '5-Day AI Agents Intensive Course with Google', organization: 'Google', difficulty: 'Course completion', skills: ['AI agents', 'Generative AI'], url: 'assets/certificates/google-ai-agents-intensive-course.png', earned: true },
+      { title: 'Generative AI — Google Cloud', organization: 'Google Cloud', difficulty: 'Course completion', skills: ['Generative AI', 'Google Cloud'], url: 'assets/certificates/genai-google-cloud-certificate.pdf', earned: true }
     ]
   },
   {
@@ -173,7 +179,10 @@ const certificationDomains = [
     icon: 'fa-solid fa-code',
     certifications: [
       { title: 'PCEP – Certified Entry-Level Python Programmer', organization: 'Python Institute', difficulty: 'Beginner', skills: ['Python syntax', 'Data types', 'Control flow'], url: 'https://pythoninstitute.org/pcep' },
-      { title: 'Java SE 17 Developer', organization: 'Oracle', difficulty: 'Intermediate', skills: ['Java language', 'Object-oriented programming', 'Java platform APIs'], url: 'https://education.oracle.com/java-se-17-developer/pexam_1Z0-829' }
+      { title: 'Java SE 17 Developer', organization: 'Oracle', difficulty: 'Intermediate', skills: ['Java language', 'Object-oriented programming', 'Java platform APIs'], url: 'https://education.oracle.com/java-se-17-developer/pexam_1Z0-829' },
+      { title: 'Ideaverse Hackathon', organization: 'Ideaverse', difficulty: 'Participation', skills: ['Hackathon collaboration', 'Problem solving'], url: 'assets/certificates/ideaverse-hackathon-certificate.pdf', earned: true },
+      { title: 'TechClash Hackathon', organization: 'TechClash', difficulty: 'Participation', skills: ['Hackathon collaboration', 'Project building'], url: 'assets/certificates/techclash-hackathon.png', earned: true },
+      { title: 'B. S. Sana Afia Certificate', organization: 'See certificate', difficulty: 'Achievement', skills: ['See certificate for details'], url: 'assets/certificates/b-s-sana-afia-certificate.pdf', earned: true }
     ]
   }
 ];
@@ -1117,7 +1126,7 @@ function renderCertifications() {
           <span class="difficulty-badge difficulty-${certification.difficulty.toLowerCase()}">${escapeHTML(certification.difficulty)}</span>
           <h4>Key skills</h4>
           <ul class="skill-tags">${certification.skills.map((skill) => `<li>${escapeHTML(skill)}</li>`).join('')}</ul>
-          <a class="primary-btn certification-link" href="${escapeHTML(certification.url)}" target="_blank" rel="noopener noreferrer">Official exam &amp; learning details <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          <a class="primary-btn certification-link" href="${escapeHTML(certification.url)}" target="_blank" rel="noopener noreferrer">${certification.earned ? 'View Certificate' : 'Official exam &amp; learning details'} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </article>`).join('')}</div>
     </section>`).join('');
 }
@@ -1278,6 +1287,7 @@ function renderSubjects() {
           <summary class="secondary-btn">View Problem Statement</summary>
           <p>${escapeHTML(assignment.problemStatement)}</p>
         </details>
+        ${assignment.pdf ? `<a class="secondary-btn assignment-pdf-link" href="${escapeHTML(assignment.pdf)}" target="_blank" rel="noopener noreferrer">Open Assignment PDF <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : ''}
         <a class="primary-btn assignment-compiler-link" href="lab.html?subject=${encodeURIComponent(selectedLearningTrack)}">Open Lab Compiler <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </article>`).join('');
   }
@@ -1778,6 +1788,7 @@ function setupNavigation() {
   const toolsActive = page === 'tools';
   const certificationsActive = page === 'certifications';
   const careersActive = page === 'careers';
+  const hackathonsActive = page === 'hackathons';
   const profileActive = page === 'profile';
   menu.innerHTML = `
     <a class="nav-link${homeActive ? ' active' : ''}" href="index.html"${homeActive ? ' aria-current="page"' : ''}>Home</a>
@@ -1807,6 +1818,7 @@ function setupNavigation() {
     </div>
     <a class="nav-link${certificationsActive ? ' active' : ''}" href="certifications.html"${certificationsActive ? ' aria-current="page"' : ''}>Certifications</a>
     <a class="nav-link${careersActive ? ' active' : ''}" href="careers.html"${careersActive ? ' aria-current="page"' : ''}>Careers</a>
+    <a class="nav-link${hackathonsActive ? ' active' : ''}" href="hackathons.html"${hackathonsActive ? ' aria-current="page"' : ''}>Hackathons</a>
     <a class="nav-link${profileActive ? ' active' : ''}" href="profile.html"${profileActive ? ' aria-current="page"' : ''}>Profile</a>`;
 
   toggle.addEventListener('click', () => {
