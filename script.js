@@ -15,6 +15,7 @@ const THEME_STORAGE_KEY = 'dataOrbitTheme';
 const LEARNING_TRACK_STORAGE_KEY = 'dataOrbitLearningTrack';
 const UNIT_PROGRESS_STORAGE_KEY = 'dataOrbitUnitProgress';
 const UNIT_NOTES_STORAGE_KEY = 'dataOrbitUnitNotes';
+const CAREER_SKILLS_STORAGE_KEY = 'dataOrbitCareerSkills';
 const PROJECT_STORAGE_KEY = 'savedProjects';
 const FOLDER_STORAGE_KEY = 'projectFolders';
 const EDITOR_STORAGE_KEY = 'dataOrbitLabDraft';
@@ -94,6 +95,7 @@ let pdfBookDimensions;
 let pdfResizeTimer;
 const modalTriggers = new Map();
 let selectedLearningTrack = 'data-science';
+let selectedSubjectView = 'modules';
 let selectedToolCategory = 'All';
 
 const resources = [
@@ -109,6 +111,81 @@ const resources = [
   { title: 'Corey Schafer Python Tutorials', topic: 'Python', type: 'YouTube', url: 'https://www.youtube.com/user/Coreyms' },
   { title: 'SQL for Data Science', topic: 'SQL for Data Science', type: 'Course', url: 'https://www.w3schools.com/sql/' },
   { title: 'Machine Learning Crash Course', topic: 'Machine Learning', type: 'Course', url: 'https://developers.google.com/machine-learning/crash-course' }
+];
+
+const cloudResources = [
+  { title: 'AWS Skill Builder', topic: 'AWS Cloud Learning', type: 'Course', url: 'https://skillbuilder.aws/' },
+  { title: 'AWS Documentation', topic: 'Cloud Architecture', type: 'Documentation', url: 'https://docs.aws.amazon.com/' },
+  { title: 'Microsoft Learn: Azure', topic: 'Microsoft Azure', type: 'Course', url: 'https://learn.microsoft.com/training/azure/' },
+  { title: 'Google Cloud Training', topic: 'Google Cloud', type: 'Course', url: 'https://cloud.google.com/learn/training' },
+  { title: 'Docker Get Started', topic: 'Containers', type: 'Documentation', url: 'https://docs.docker.com/get-started/' },
+  { title: 'Kubernetes Basics', topic: 'Container Orchestration', type: 'Course', url: 'https://kubernetes.io/docs/tutorials/kubernetes-basics/' },
+  { title: 'Terraform Tutorials', topic: 'Infrastructure as Code', type: 'Course', url: 'https://developer.hashicorp.com/terraform/tutorials' },
+  { title: 'Cloudflare Learning Center', topic: 'Cloud Networking and Security', type: 'Documentation', url: 'https://www.cloudflare.com/learning/' }
+];
+
+const subjectAssignments = {
+  'cloud-computing': [
+    { title: 'Design a Highly Available Web App', description: 'Sketch a multi-zone architecture, explain its traffic flow, and identify likely failure points.', problemStatement: 'Design a resilient web application for a small online store. Show how traffic reaches the application, how data is stored, and how the design responds to a zone failure. Include a short explanation of security and cost trade-offs.', skills: ['Cloud architecture', 'Networking', 'Reliability'] },
+    { title: 'Build a Least-Privilege IAM Plan', description: 'Create a role-and-policy plan for a small team and explain how it limits access.', problemStatement: 'Create access roles for a developer, operator, and auditor. Give each role only the permissions needed for its work, and explain how you would review and monitor access over time.', skills: ['IAM', 'Security', 'Risk analysis'] },
+    { title: 'Containerize a Sample Service', description: 'Package a small application with Docker and document how you would deploy and scale it.', problemStatement: 'Choose a small web service and describe its container image, configuration, health check, and deployment approach. Include how you would roll out an update and respond to a failing instance.', skills: ['Docker', 'Containers', 'Deployment'] },
+    { title: 'Automate a Repeatable Environment', description: 'Model a basic network and compute environment with Infrastructure as Code.', problemStatement: 'Create an Infrastructure-as-Code plan for a simple development environment. Include a network boundary, one compute service, configurable inputs, and a safe cleanup approach. Document how a teammate can reproduce it.', skills: ['Terraform', 'Automation', 'Version control'] },
+    { title: 'Create a Cloud Operations Runbook', description: 'Write a concise monitoring, backup, incident, and cost-review checklist for a service.', problemStatement: 'Prepare an operations runbook for a small cloud-hosted service. Define health signals, backup checks, first incident-response steps, escalation information, and a regular cost review.', skills: ['Observability', 'Operations', 'Cost awareness'] }
+  ],
+  'data-science': [
+    { title: 'Explore and Clean a Dataset', description: 'Choose a public dataset, document quality issues, and create a reproducible cleaning workflow.', problemStatement: 'Select a public dataset and inspect its shape, field types, missing values, and duplicates. Create a repeatable cleaning workflow, explain each decision, and save a clean output with a short data dictionary.', skills: ['Python', 'Pandas', 'Data quality'] },
+    { title: 'Tell a Story with Data', description: 'Build a focused visualization and communicate the evidence and limitations behind one insight.', problemStatement: 'Use a dataset to answer one specific question. Select an appropriate chart, add clear labels, and write a short explanation of the evidence, audience, and limitations behind your conclusion.', skills: ['Visualization', 'Analysis', 'Communication'] },
+    { title: 'Compare Classification Models', description: 'Train a baseline and a decision-tree model, then evaluate them using appropriate metrics.', problemStatement: 'Choose a classification dataset, split it appropriately, and compare a simple baseline with a decision-tree model. Report suitable metrics, discuss class balance, and identify at least one limitation of the result.', skills: ['Scikit-learn', 'Evaluation', 'Modeling'] },
+    { title: 'Investigate a Statistical Question', description: 'Frame a testable question, summarize the data, and explain uncertainty without overstating results.', problemStatement: 'Formulate a testable question from a public dataset. Summarize the relevant variables, select a suitable statistical approach, and explain the uncertainty and assumptions in plain language.', skills: ['Statistics', 'Inference', 'Critical thinking'] },
+    { title: 'Build a Small End-to-End Portfolio Project', description: 'Combine data preparation, analysis, a clear result, and a README that lets another person reproduce it.', problemStatement: 'Create a compact project from raw data to a clear finding. Include reproducible preparation and analysis, one meaningful result, a project README, and an honest note about limitations or next steps.', skills: ['Python', 'GitHub', 'Storytelling'] }
+  ]
+};
+
+const certificationDomains = [
+  {
+    name: 'Cloud Computing',
+    icon: 'fa-solid fa-cloud',
+    certifications: [
+      { title: 'AWS Certified Cloud Practitioner', organization: 'Amazon Web Services', difficulty: 'Beginner', skills: ['Cloud fundamentals', 'AWS services', 'Security and billing'], url: 'https://aws.amazon.com/certification/certified-cloud-practitioner/' },
+      { title: 'AWS Certified Solutions Architect – Associate', organization: 'Amazon Web Services', difficulty: 'Intermediate', skills: ['Architecture', 'Resilience', 'Security'], url: 'https://aws.amazon.com/certification/certified-solutions-architect-associate/' },
+      { title: 'Associate Cloud Engineer', organization: 'Google Cloud', difficulty: 'Intermediate', skills: ['Cloud setup', 'Operations', 'Deployment'], url: 'https://cloud.google.com/learn/certification/cloud-engineer' },
+      { title: 'Azure Fundamentals (AZ-900)', organization: 'Microsoft', difficulty: 'Beginner', skills: ['Azure services', 'Cloud concepts', 'Governance'], url: 'https://learn.microsoft.com/credentials/certifications/azure-fundamentals/' }
+    ]
+  },
+  {
+    name: 'Data Science',
+    icon: 'fa-solid fa-chart-line',
+    certifications: [
+      { title: 'IBM Data Science Professional Certificate', organization: 'IBM', difficulty: 'Beginner', skills: ['Python', 'SQL', 'Data visualization'], url: 'https://www.coursera.org/professional-certificates/ibm-data-science' },
+      { title: 'Professional Data Engineer', organization: 'Google Cloud', difficulty: 'Advanced', skills: ['Data pipelines', 'Analytics', 'Machine learning systems'], url: 'https://cloud.google.com/learn/certification/data-engineer' }
+    ]
+  },
+  {
+    name: 'Generative AI',
+    icon: 'fa-solid fa-wand-magic-sparkles',
+    certifications: [
+      { title: 'Generative AI Leader', organization: 'Google Cloud', difficulty: 'Beginner', skills: ['Generative AI concepts', 'Use cases', 'Responsible AI'], url: 'https://cloud.google.com/learn/certification/generative-ai-leader' },
+      { title: 'IBM Generative AI Engineering Professional Certificate', organization: 'IBM', difficulty: 'Intermediate', skills: ['Foundation models', 'Prompting', 'AI application development'], url: 'https://www.coursera.org/professional-certificates/ibm-generative-ai-engineering' }
+    ]
+  },
+  {
+    name: 'Core Programming',
+    icon: 'fa-solid fa-code',
+    certifications: [
+      { title: 'PCEP – Certified Entry-Level Python Programmer', organization: 'Python Institute', difficulty: 'Beginner', skills: ['Python syntax', 'Data types', 'Control flow'], url: 'https://pythoninstitute.org/pcep' },
+      { title: 'Java SE 17 Developer', organization: 'Oracle', difficulty: 'Intermediate', skills: ['Java language', 'Object-oriented programming', 'Java platform APIs'], url: 'https://education.oracle.com/java-se-17-developer/pexam_1Z0-829' }
+    ]
+  }
+];
+
+const careerRoles = [
+  { category: 'cloud', title: 'Cloud Architect', overview: 'Designs secure, resilient cloud environments that meet product and business needs.', dayToDay: 'Translate requirements into architecture, review designs, guide migrations, and balance reliability, security, and cost.', companies: ['Amazon Web Services', 'Microsoft', 'Google Cloud', 'TCS', 'Infosys', 'Accenture'], expectations: 'Show architecture diagrams and a documented deployment; expect system-design, networking, security, and trade-off discussions. Entry-level candidates often start in cloud engineering roles.', skills: ['Cloud fundamentals', 'Networking', 'IAM', 'Architecture', 'Communication'], certifications: ['AWS Solutions Architect – Associate', 'Azure Administrator Associate'], roadmap: 'Learn Linux, networking, and one cloud platform; deploy a monitored, multi-tier demo; document security and cost decisions; practice architecture scenarios.' },
+  { category: 'cloud', title: 'DevOps Engineer', overview: 'Improves how teams build, test, deploy, and operate software reliably.', dayToDay: 'Maintain CI/CD pipelines, automate infrastructure, improve observability, and collaborate on incident response.', companies: ['Amazon', 'Microsoft', 'Google', 'Wipro', 'HCLTech', 'Cognizant'], expectations: 'Bring a working CI/CD or IaC portfolio project; interviews commonly cover Linux, scripting, Git, containers, deployment workflows, and troubleshooting.', skills: ['Linux', 'Git', 'CI/CD', 'Docker', 'Terraform', 'Teamwork'], certifications: ['AWS SysOps Administrator – Associate', 'HashiCorp Terraform Associate'], roadmap: 'Practice command-line fundamentals and scripting; containerize an app; automate deployment with CI/CD and IaC; add logs, metrics, and a clear runbook.' },
+  { category: 'cloud', title: 'Cloud Security Engineer', overview: 'Protects cloud workloads by reducing identity, configuration, network, and data risks.', dayToDay: 'Review access controls, monitor findings, harden cloud configurations, and help teams respond to security events.', companies: ['Amazon', 'Google', 'Microsoft', 'Deloitte', 'IBM', 'Palo Alto Networks'], expectations: 'Demonstrate secure lab configurations and threat-aware reasoning; expect IAM, network boundaries, encryption, logging, and incident scenarios.', skills: ['IAM', 'Cloud security', 'Networking', 'Threat modeling', 'Attention to detail'], certifications: ['AWS Security – Specialty (later-career)', 'Microsoft Security, Compliance, and Identity Fundamentals'], roadmap: 'Build cloud and networking foundations; practice least-privilege policies in a sandbox; enable audit logging; publish a redacted security review and remediation plan.' },
+  { category: 'data', title: 'Data Scientist', overview: 'Uses statistics, programming, and domain context to answer questions and build useful predictive models.', dayToDay: 'Explore data, formulate hypotheses, build and evaluate models, and explain results and limitations to stakeholders.', companies: ['Google', 'Amazon', 'Microsoft', 'Flipkart', 'Swiggy', 'Fractal Analytics'], expectations: 'Show reproducible projects with sound evaluation and clear communication; interviews often include Python, SQL, statistics, experimentation, and case studies.', skills: ['Python', 'SQL', 'Statistics', 'Machine learning', 'Storytelling'], certifications: ['IBM Data Science Professional Certificate', 'Google Professional Data Engineer'], roadmap: 'Strengthen Python, SQL, and statistics; complete an end-to-end project with a baseline and honest evaluation; publish code, findings, and limitations; practice case interviews.' },
+  { category: 'data', title: 'Machine Learning Engineer', overview: 'Builds and maintains production-ready machine-learning systems and their data and evaluation pipelines.', dayToDay: 'Prepare data, train and validate models, package inference, monitor performance, and collaborate with product and platform teams.', companies: ['Google', 'Amazon', 'Microsoft', 'Adobe', 'NVIDIA', 'TCS'], expectations: 'Present a deployed model or reproducible pipeline; interviews focus on Python, model evaluation, software fundamentals, data pipelines, and production trade-offs.', skills: ['Python', 'Model evaluation', 'Scikit-learn', 'APIs', 'MLOps', 'Collaboration'], certifications: ['AWS Machine Learning Engineer – Associate', 'Google Professional Machine Learning Engineer'], roadmap: 'Build strong Python and ML fundamentals; ship a tested inference API; add versioning and monitoring; explain model choices and failure cases.' },
+  { category: 'data', title: 'Data Analyst', overview: 'Turns business data into reliable metrics, dashboards, and actionable insights.', dayToDay: 'Query and validate data, maintain dashboards, investigate trends, and present concise recommendations.', companies: ['Amazon', 'Google', 'Accenture', 'Deloitte', 'Walmart Global Tech', 'Infosys'], expectations: 'Bring a clear SQL analysis and dashboard portfolio; expect SQL, spreadsheets, data interpretation, metric definitions, and stakeholder scenarios.', skills: ['SQL', 'Excel', 'Power BI', 'Data cleaning', 'Communication'], certifications: ['Microsoft Power BI Data Analyst Associate', 'Google Data Analytics Professional Certificate'], roadmap: 'Practice SQL and spreadsheet analysis; build a dashboard from a public dataset; define metrics; write a short insight brief and explain data-quality decisions.' },
+  { category: 'data', title: 'AI Engineer', overview: 'Integrates machine-learning and generative-AI capabilities into useful, evaluated applications.', dayToDay: 'Prototype model-backed features, build data and retrieval workflows, evaluate quality and safety, and collaborate on deployment.', companies: ['Microsoft', 'Google', 'Amazon', 'IBM', 'Infosys', 'Accenture'], expectations: 'Show a tested AI application with documented evaluation, limitations, and privacy choices; interviews may cover Python, APIs, ML basics, retrieval, and system design.', skills: ['Python', 'APIs', 'Machine learning', 'Evaluation', 'Responsible AI', 'Problem solving'], certifications: ['Google Cloud Generative AI Leader', 'IBM Generative AI Engineering Professional Certificate'], roadmap: 'Learn Python, APIs, and ML concepts; build a focused AI application; measure quality with representative cases; document privacy, safety, and fallback behavior.' }
 ];
 
 const tools = [
@@ -246,6 +323,14 @@ const sampleCode = {
   Java: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}',
   C: '#include <stdio.h>\n\nint main() {\n  printf("Hello, C!\\n");\n  return 0;\n}',
   'C++': '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello, C++!" << endl;\n  return 0;\n}'
+};
+const cloudSampleCode = {
+  Python: 'print("Hello, Cloud Computing!")',
+  Pandas: 'import pandas as pd\n\nusage = {"service": ["compute", "storage"], "monthly_cost": [42, 18]}\nprint(pd.DataFrame(usage))',
+  PyTorch: 'print("Cloud-hosted machine learning workload ready")',
+  Java: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Cloud service ready");\n  }\n}',
+  C: '#include <stdio.h>\n\nint main() {\n  printf("Cloud service ready\\n");\n  return 0;\n}',
+  'C++': '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Cloud service ready" << endl;\n  return 0;\n}'
 };
 
 function escapeHTML(value) {
@@ -989,8 +1074,22 @@ function setPdfZoom(direction) {
 function renderResources() {
   const grid = document.getElementById('resourcesGrid');
   if (!grid) return;
+  const subjectId = getResourceSubjectId();
+  const subject = subjectTracks[subjectId];
+  const subjectName = document.getElementById('resourcesSubjectName');
+  const subjectDescription = document.getElementById('resourcesSubjectDescription');
+  const resourcesTitle = document.getElementById('resourcesTitle');
+  if (subjectName) subjectName.textContent = subject.name;
+  if (resourcesTitle) resourcesTitle.textContent = `${subject.name} — Resources`;
+  if (subjectDescription) {
+    subjectDescription.textContent = subjectId === 'cloud-computing'
+      ? 'Curated official documentation, training, and hands-on references for cloud platforms and operations.'
+      : 'Curated places to learn, reference, and practice data science.';
+  }
   const custom = readStorage(RESOURCE_STORAGE_KEY);
-  grid.innerHTML = [...resources, ...custom.map((item) => ({ ...item, custom: true }))].map((resource) => `
+  const customForSubject = custom.filter((item) => item.subject === subjectId || (!item.subject && subjectId === 'data-science'));
+  const subjectResources = subjectId === 'cloud-computing' ? cloudResources : resources;
+  grid.innerHTML = [...subjectResources, ...customForSubject.map((item) => ({ ...item, custom: true }))].map((resource) => `
     <article class="resource-card">
       <span class="type-tag">${escapeHTML(resource.type)}</span><h2>${escapeHTML(resource.title)}</h2>
       <div class="meta"><strong>Topic:</strong> ${escapeHTML(resource.topic)}</div>
@@ -999,9 +1098,121 @@ function renderResources() {
     </article>`).join('');
 }
 
+function getResourceSubjectId() {
+  return new URLSearchParams(window.location.search).get('subject') === 'cloud-computing' ? 'cloud-computing' : 'data-science';
+}
+
+function renderCertifications() {
+  const container = document.getElementById('certificationDomains');
+  if (!container) return;
+  container.innerHTML = certificationDomains.map((domain) => `
+    <section class="certification-domain" aria-labelledby="cert-domain-${escapeHTML(domain.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">
+      <div class="section-header certification-domain-heading">
+        <h2 id="cert-domain-${escapeHTML(domain.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}"><i class="${escapeHTML(domain.icon)}" aria-hidden="true"></i> ${escapeHTML(domain.name)}</h2>
+      </div>
+      <div class="certification-grid">${domain.certifications.map((certification) => `
+        <article class="module-card certification-card">
+          <span class="certification-organization">${escapeHTML(certification.organization)}</span>
+          <h3>${escapeHTML(certification.title)}</h3>
+          <span class="difficulty-badge difficulty-${certification.difficulty.toLowerCase()}">${escapeHTML(certification.difficulty)}</span>
+          <h4>Key skills</h4>
+          <ul class="skill-tags">${certification.skills.map((skill) => `<li>${escapeHTML(skill)}</li>`).join('')}</ul>
+          <a class="primary-btn certification-link" href="${escapeHTML(certification.url)}" target="_blank" rel="noopener noreferrer">Official exam &amp; learning details <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </article>`).join('')}</div>
+    </section>`).join('');
+}
+
+let selectedCareerFilter = 'all';
+
+function renderCareers() {
+  const grid = document.getElementById('careerGrid');
+  if (!grid) return;
+  const savedSkills = readLearningRecord(CAREER_SKILLS_STORAGE_KEY, 'career skill progress');
+  grid.innerHTML = careerRoles
+    .filter((role) => selectedCareerFilter === 'all' || role.category === selectedCareerFilter)
+    .map((role) => {
+      const roleId = role.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const roleSkills = savedSkills[roleId] && typeof savedSkills[roleId] === 'object' && !Array.isArray(savedSkills[roleId])
+        ? savedSkills[roleId]
+        : {};
+      const learnedCount = role.skills.filter((skill) => roleSkills[skill] === true).length;
+      const readiness = Math.round((learnedCount / role.skills.length) * 100);
+      return `
+      <article class="module-card career-card" data-career-card="${escapeHTML(roleId)}">
+        <span class="career-domain-label">${role.category === 'cloud' ? 'Cloud Computing Career' : 'Data Science Career'}</span>
+        <h2>${escapeHTML(role.title)}</h2>
+        <p class="career-overview">${escapeHTML(role.overview)}</p>
+        <div class="career-detail"><h3>Role &amp; day-to-day</h3><p>${escapeHTML(role.dayToDay)}</p></div>
+        <div class="career-detail"><h3>Top hiring companies</h3><p>${role.companies.map(escapeHTML).join(' · ')}</p></div>
+        <div class="career-detail"><h3>What companies look for</h3><p>${escapeHTML(role.expectations)}</p></div>
+        <div class="career-detail"><h3>Must-have technical &amp; soft skills</h3>
+          <div class="career-skill-list">${role.skills.map((skill) => {
+            const isLearned = roleSkills[skill] === true;
+            return `<label class="career-skill${isLearned ? ' is-learned' : ''}"><input type="checkbox" data-career-role="${escapeHTML(roleId)}" data-career-skill="${escapeHTML(skill)}" ${isLearned ? 'checked' : ''}><span class="career-skill-name">${escapeHTML(skill)}</span><small class="career-skill-status">${isLearned ? 'Learned' : 'Not yet'}</small></label>`;
+          }).join('')}</div>
+          <div class="career-readiness">
+            <p data-readiness-count aria-live="polite">${learnedCount} / ${role.skills.length} Skills Learned — ${readiness}% Ready</p>
+            <div class="career-progress-track" role="progressbar" aria-label="${escapeHTML(role.title)} skill readiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${readiness}" aria-valuetext="${readiness}% ready"><span style="width: ${readiness}%"></span></div>
+          </div>
+        </div>
+        <div class="career-detail"><h3>Recommended certifications</h3><p>${role.certifications.map(escapeHTML).join(' · ')}</p></div>
+        <div class="career-roadmap"><h3>Entry-level roadmap</h3><p>${escapeHTML(role.roadmap)}</p></div>
+      </article>`;
+    }).join('');
+  document.querySelectorAll('[data-career-filter]').forEach((button) => {
+    const active = button.dataset.careerFilter === selectedCareerFilter;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+}
+
+function updateCareerReadiness(checkbox) {
+  const card = checkbox.closest('.career-card');
+  if (!card) return;
+  const checkboxes = [...card.querySelectorAll('[data-career-skill]')];
+  const learnedCount = checkboxes.filter((input) => input.checked).length;
+  const readiness = Math.round((learnedCount / checkboxes.length) * 100);
+  const summary = card.querySelector('[data-readiness-count]');
+  const progress = card.querySelector('[role="progressbar"]');
+  const skillLabel = checkbox.closest('.career-skill');
+  if (summary) summary.textContent = `${learnedCount} / ${checkboxes.length} Skills Learned — ${readiness}% Ready`;
+  if (progress) {
+    progress.setAttribute('aria-valuenow', String(readiness));
+    progress.setAttribute('aria-valuetext', `${readiness}% ready`);
+    progress.firstElementChild.style.width = `${readiness}%`;
+  }
+  if (skillLabel) {
+    skillLabel.classList.toggle('is-learned', checkbox.checked);
+    skillLabel.querySelector('.career-skill-status').textContent = checkbox.checked ? 'Learned' : 'Not yet';
+  }
+}
+
+function renderLabSubject() {
+  const experimentList = document.getElementById('labExperimentList');
+  if (!experimentList) return;
+  const subjectId = new URLSearchParams(window.location.search).get('subject') === 'cloud-computing' ? 'cloud-computing' : 'data-science';
+  const subjectName = document.getElementById('labSubjectName');
+  const subjectDescription = document.getElementById('labSubjectDescription');
+  const labTitle = document.getElementById('labTitle');
+  const repositoryLink = document.getElementById('labRepositoryLink');
+  if (subjectName) subjectName.textContent = subjectTracks[subjectId].name;
+  if (labTitle) labTitle.textContent = `${subjectTracks[subjectId].name} — Lab Experiments`;
+  if (repositoryLink) repositoryLink.hidden = subjectId !== 'data-science';
+  if (subjectDescription) {
+    subjectDescription.textContent = subjectId === 'cloud-computing'
+      ? 'Practice cloud workflows, deployment concepts, and infrastructure exercises using the same interactive code workspace.'
+      : 'Practice code, run experiments, and explore the lab repository.';
+  }
+  const experiments = subjectId === 'cloud-computing'
+    ? ['Write a Python script that parses a cloud resource inventory', 'Create a Dockerfile for a small web service', 'Draft a least-privilege access policy and explain each permission', 'Model a virtual network with subnets and routing', 'Write a Terraform plan for a simple compute resource', 'Create a shell script that checks service health', 'Sketch a CI pipeline with build and test stages', 'Calculate monthly cost from sample usage data', 'Write an incident checklist for an unavailable service']
+    : ['Perform basic operations using NumPy', 'Create and analyze a DataFrame using Pandas', 'Visualize a dataset using Matplotlib', 'Clean missing values in a dataset', 'Implement linear regression using Scikit-learn', 'Build a simple neural network using PyTorch', 'Write a Java program to calculate student grades', 'Write a C program for matrix addition', 'Write a C++ program to sort an array'];
+  experimentList.innerHTML = experiments.map((experiment) => `<li>${escapeHTML(experiment)}</li>`).join('');
+}
+
 function viewResources() {
   const content = document.getElementById('resourceListContent');
-  const userResources = readStorage(RESOURCE_STORAGE_KEY);
+  const subjectId = getResourceSubjectId();
+  const userResources = readStorage(RESOURCE_STORAGE_KEY).filter((resource) => resource.subject === subjectId || (!resource.subject && subjectId === 'data-science'));
   content.innerHTML = userResources.length ? userResources.map((resource) => `
     <article class="list-item"><div><h4>${escapeHTML(resource.title)}</h4><small>${escapeHTML(resource.topic)} · ${escapeHTML(resource.type)}</small></div>
     <div class="list-actions"><a class="open-pdf-btn" href="${escapeHTML(resource.url)}" target="_blank" rel="noopener noreferrer">Open</a><button class="delete-pdf-btn" data-action="delete-resource" data-id="${escapeHTML(resource.id)}">Delete</button></div></article>`).join('') : '<div class="empty-state">No resources added yet.</div>';
@@ -1034,6 +1245,43 @@ function renderSubjects() {
   if (!grid || !overview) return;
 
   const track = subjectTracks[selectedLearningTrack];
+  const assignmentsGrid = document.getElementById('subjectAssignments');
+  const subjectHeading = document.getElementById('subjectsHeading');
+  const subjectDescription = document.getElementById('subjectsDescription');
+  if (subjectHeading) subjectHeading.textContent = `${track.name} — ${selectedSubjectView === 'assignments' ? 'Assignments' : 'Modules'}`;
+  if (subjectDescription) {
+    subjectDescription.textContent = selectedSubjectView === 'assignments'
+      ? `Apply your ${track.name} learning with focused, portfolio-friendly assignments.`
+      : 'Select a subject to explore its units, syllabus, notes, and learning progress.';
+  }
+  document.querySelectorAll('[data-subject-view]').forEach((button) => {
+    const active = button.dataset.subjectView === selectedSubjectView;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+  const trackSelector = document.querySelector('[data-track-selector]');
+  const requestedTrack = new URLSearchParams(window.location.search).get('subject');
+  if (trackSelector) trackSelector.hidden = Object.prototype.hasOwnProperty.call(subjectTracks, requestedTrack);
+  overview.hidden = selectedSubjectView === 'assignments';
+  grid.hidden = selectedSubjectView === 'assignments';
+  if (assignmentsGrid) assignmentsGrid.hidden = selectedSubjectView !== 'assignments';
+
+  if (selectedSubjectView === 'assignments' && assignmentsGrid) {
+    const assignments = subjectAssignments[selectedLearningTrack];
+    assignmentsGrid.innerHTML = assignments.map((assignment, index) => `
+      <article class="module-card assignment-card">
+        <div class="assignment-card-header"><span class="assignment-number">Assignment ${String(index + 1).padStart(2, '0')}</span><span class="assignment-status"><i class="fa-regular fa-circle" aria-hidden="true"></i> Ready to start</span></div>
+        <h2>${escapeHTML(assignment.title)}</h2>
+        <p class="assignment-summary">${escapeHTML(assignment.description)}</p>
+        <ul class="skill-tags">${assignment.skills.map((skill) => `<li>${escapeHTML(skill)}</li>`).join('')}</ul>
+        <details class="assignment-problem">
+          <summary class="secondary-btn">View Problem Statement</summary>
+          <p>${escapeHTML(assignment.problemStatement)}</p>
+        </details>
+        <a class="primary-btn assignment-compiler-link" href="lab.html?subject=${encodeURIComponent(selectedLearningTrack)}">Open Lab Compiler <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>`).join('');
+  }
+
   const progressRecords = readLearningRecord(UNIT_PROGRESS_STORAGE_KEY, 'unit progress');
   const notesRecords = readLearningRecord(UNIT_NOTES_STORAGE_KEY, 'unit notes');
   const trackProgress = getTrackLearningRecord(progressRecords, selectedLearningTrack, 'unit progress');
@@ -1059,6 +1307,16 @@ function renderSubjects() {
         ${unit.href ? `<a class="primary-btn subject-unit-link" href="${escapeHTML(unit.href)}">Open unit notes and PDFs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>` : ''}
       </article>`;
   }).join('');
+}
+
+function selectSubjectView(view) {
+  if (!['modules', 'assignments'].includes(view)) return;
+  selectedSubjectView = view;
+  const url = new URL(window.location.href);
+  url.searchParams.set('subject', selectedLearningTrack);
+  url.searchParams.set('view', view);
+  window.history.replaceState({}, '', url);
+  renderSubjects();
 }
 
 function getTrackLearningRecord(records, trackId, label) {
@@ -1099,6 +1357,12 @@ function selectLearningTrack(trackId) {
   renderSubjects();
   renderToolCategories();
   filterTools();
+  updateSkillsLabLink();
+}
+
+function updateSkillsLabLink() {
+  const link = document.getElementById('openSkillsLabBtn');
+  if (link) link.href = `lab.html?subject=${encodeURIComponent(selectedLearningTrack)}`;
 }
 
 function renderToolCategories() {
@@ -1128,7 +1392,9 @@ function selectLanguage() {
   const selector = document.getElementById('languageSelect');
   const editor = document.getElementById('codeEditor');
   if (selector && editor) {
-    editor.value = sampleCode[selector.value] || '';
+    const cloudLab = document.body.dataset.page === 'lab'
+      && new URLSearchParams(window.location.search).get('subject') === 'cloud-computing';
+    editor.value = (cloudLab ? cloudSampleCode[selector.value] : sampleCode[selector.value]) || '';
     editor.dispatchEvent(new Event('input', { bubbles: true }));
   }
 }
@@ -1506,14 +1772,84 @@ function setupNavigation() {
   const toggle = document.querySelector('.nav-toggle');
   const menu = document.querySelector('.nav-menu');
   if (!toggle || !menu) return;
+  const page = document.body.dataset.page;
+  const subjectsActive = ['modules', 'module', 'module1', 'module2', 'module3', 'module4', 'module5', 'resources', 'lab'].includes(page);
+  const homeActive = page === 'home';
+  const toolsActive = page === 'tools';
+  const certificationsActive = page === 'certifications';
+  const careersActive = page === 'careers';
+  const profileActive = page === 'profile';
+  menu.innerHTML = `
+    <a class="nav-link${homeActive ? ' active' : ''}" href="index.html"${homeActive ? ' aria-current="page"' : ''}>Home</a>
+    <a class="nav-link${toolsActive ? ' active' : ''}" href="tools.html"${toolsActive ? ' aria-current="page"' : ''}>Skills &amp; Tools</a>
+    <div class="nav-dropdown${subjectsActive ? ' active' : ''}">
+      <button class="nav-link nav-top-link${subjectsActive ? ' active' : ''}" type="button" data-nav-toggle="subjects" aria-expanded="false" aria-haspopup="true" aria-controls="subjectsNavMenu"${subjectsActive ? ' aria-current="page"' : ''}>Subjects <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+      <div class="nav-dropdown-menu" id="subjectsNavMenu">
+        <div class="nav-subject-group">
+          <button class="nav-subject-toggle" type="button" data-subject-toggle="cloud-computing" aria-expanded="false" aria-haspopup="true">Cloud Computing <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <div class="nav-submenu">
+            <a class="nav-submenu-link" href="modules.html?subject=cloud-computing&amp;view=assignments">Assignments</a>
+            <a class="nav-submenu-link" href="modules.html?subject=cloud-computing&amp;view=modules">Modules</a>
+            <a class="nav-submenu-link" href="lab.html?subject=cloud-computing">Lab Experiments</a>
+            <a class="nav-submenu-link" href="resources.html?subject=cloud-computing">Resources</a>
+          </div>
+        </div>
+        <div class="nav-subject-group">
+          <button class="nav-subject-toggle" type="button" data-subject-toggle="data-science" aria-expanded="false" aria-haspopup="true">Data Science <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <div class="nav-submenu">
+            <a class="nav-submenu-link" href="modules.html?subject=data-science&amp;view=assignments">Assignments</a>
+            <a class="nav-submenu-link" href="modules.html?subject=data-science&amp;view=modules">Modules</a>
+            <a class="nav-submenu-link" href="lab.html?subject=data-science">Lab Experiments</a>
+            <a class="nav-submenu-link" href="resources.html?subject=data-science">Resources</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="nav-link${certificationsActive ? ' active' : ''}" href="certifications.html"${certificationsActive ? ' aria-current="page"' : ''}>Certifications</a>
+    <a class="nav-link${careersActive ? ' active' : ''}" href="careers.html"${careersActive ? ' aria-current="page"' : ''}>Careers</a>
+    <a class="nav-link${profileActive ? ' active' : ''}" href="profile.html"${profileActive ? ' aria-current="page"' : ''}>Profile</a>`;
+
   toggle.addEventListener('click', () => {
     const expanded = menu.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(expanded));
   });
-  menu.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => {
+  menu.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const primaryToggle = target?.closest('[data-nav-toggle]');
+    if (primaryToggle) {
+      const expanded = primaryToggle.getAttribute('aria-expanded') !== 'true';
+      primaryToggle.setAttribute('aria-expanded', String(expanded));
+      primaryToggle.parentElement.classList.toggle('is-open', expanded);
+      return;
+    }
+    const subjectToggle = target?.closest('[data-subject-toggle]');
+    if (subjectToggle) {
+      const expanded = subjectToggle.getAttribute('aria-expanded') !== 'true';
+      subjectToggle.setAttribute('aria-expanded', String(expanded));
+      subjectToggle.parentElement.classList.toggle('is-open', expanded);
+      return;
+    }
+    if (target?.closest('a')) {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.querySelectorAll('.is-open').forEach((item) => item.classList.remove('is-open'));
+      menu.querySelectorAll('[aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if ((menu.classList.contains('open') || menu.querySelector('.is-open')) && !menu.parentElement.contains(event.target)) {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
     menu.classList.remove('open');
+    menu.querySelectorAll('.is-open').forEach((item) => item.classList.remove('is-open'));
+    menu.querySelectorAll('[aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
     toggle.setAttribute('aria-expanded', 'false');
-  }));
+    toggle.focus();
+  });
 }
 
 function setupPageEvents() {
@@ -1526,6 +1862,51 @@ function setupPageEvents() {
     const trackButton = target?.closest('[data-track-select]');
     if (trackButton && selector.contains(trackButton)) selectLearningTrack(trackButton.dataset.trackSelect);
   }));
+  document.querySelectorAll('[data-subject-view]').forEach((button) => button.addEventListener('click', () => {
+    selectSubjectView(button.dataset.subjectView);
+  }));
+  const careerFilters = document.getElementById('careerFilters');
+  if (careerFilters) {
+    careerFilters.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const filterButton = target?.closest('[data-career-filter]');
+      if (!filterButton || !careerFilters.contains(filterButton)) return;
+      selectedCareerFilter = filterButton.dataset.careerFilter;
+      renderCareers();
+    });
+  }
+  const careerGrid = document.getElementById('careerGrid');
+  if (careerGrid) {
+    careerGrid.addEventListener('change', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const checkbox = target?.closest('[data-career-skill]');
+      if (!checkbox || !careerGrid.contains(checkbox)) return;
+      const role = careerRoles.find((item) => item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') === checkbox.dataset.careerRole);
+      const skill = checkbox.dataset.careerSkill;
+      if (!role || !role.skills.includes(skill)) {
+        checkbox.checked = !checkbox.checked;
+        showToast('Could not update this career skill. Please reload the page and try again.', 'error');
+        return;
+      }
+
+      const records = readLearningRecord(CAREER_SKILLS_STORAGE_KEY, 'career skill progress');
+      const roleRecord = records[checkbox.dataset.careerRole];
+      if (roleRecord !== undefined && (!roleRecord || typeof roleRecord !== 'object' || Array.isArray(roleRecord))) {
+        checkbox.checked = !checkbox.checked;
+        showToast('Saved career skill progress has an invalid format.', 'error');
+        return;
+      }
+      const nextRecords = {
+        ...records,
+        [checkbox.dataset.careerRole]: { ...(roleRecord || {}), [skill]: checkbox.checked }
+      };
+      if (!writeLearningRecord(CAREER_SKILLS_STORAGE_KEY, nextRecords, 'career skill progress')) {
+        checkbox.checked = !checkbox.checked;
+        return;
+      }
+      updateCareerReadiness(checkbox);
+    });
+  }
   const subjectUnits = document.getElementById('subjectUnits');
   if (subjectUnits) {
     subjectUnits.addEventListener('change', (event) => {
@@ -1709,8 +2090,12 @@ function setupPageEvents() {
   document.getElementById('runCodeBtn')?.addEventListener('click', runCode);
   const editor = document.getElementById('codeEditor');
   if (editor) {
+    const editorStorageKey = document.body.dataset.page === 'lab'
+      && new URLSearchParams(window.location.search).get('subject') === 'cloud-computing'
+      ? `${EDITOR_STORAGE_KEY}:cloud-computing`
+      : EDITOR_STORAGE_KEY;
     try {
-      const savedDraft = localStorage.getItem(EDITOR_STORAGE_KEY);
+      const savedDraft = localStorage.getItem(editorStorageKey);
       if (savedDraft !== null) {
         editor.value = savedDraft;
         editor.dataset.restoredDraft = 'true';
@@ -1722,7 +2107,7 @@ function setupPageEvents() {
     editor.addEventListener('input', () => {
       resizeCodeEditor(editor);
       try {
-        localStorage.setItem(EDITOR_STORAGE_KEY, editor.value);
+        localStorage.setItem(editorStorageKey, editor.value);
       } catch (error) {
         showToast(`Could not save editor draft: ${error.message}`, 'error');
       }
@@ -1738,13 +2123,24 @@ function init() {
     showToast(`Could not read saved theme: ${error.message}`, 'error');
   }
   applyTheme(savedTheme);
-  if (document.querySelector('[data-track-selector]')) selectedLearningTrack = loadLearningTrack();
+  if (document.querySelector('[data-track-selector]')) {
+    const query = new URLSearchParams(window.location.search);
+    const requestedTrack = query.get('subject');
+    selectedLearningTrack = Object.prototype.hasOwnProperty.call(subjectTracks, requestedTrack)
+      ? requestedTrack
+      : loadLearningTrack();
+    selectedSubjectView = query.get('view') === 'assignments' ? 'assignments' : 'modules';
+  }
+  updateSkillsLabLink();
   ensureModulePdfLayout();
   showPdfServerNotice();
   setupPublishedPdfCatalog();
   setupNavigation();
   setupPageEvents();
   renderResources();
+  renderLabSubject();
+  renderCertifications();
+  renderCareers();
   updateTrackSelectorState();
   renderSubjects();
   renderToolCategories();
